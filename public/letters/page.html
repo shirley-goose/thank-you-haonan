@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Letter to Haonan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      body { min-height: 100vh; }
+      .letter-page { width: min(900px, calc(100% - 40px)); margin: 0 auto; padding: 36px 0 96px; }
+      .letter { margin-top: 42px; padding: clamp(30px, 7vw, 72px); border: 1px solid rgba(255,255,255,.72); border-radius: 34px; background: rgba(255,255,255,.78); box-shadow: var(--shadow); backdrop-filter: blur(18px); }
+      .letter h1 { font-size: clamp(3rem, 9vw, 6.4rem); }
+      .letter-meta { color: var(--muted); font-weight: 800; }
+      .letter-photo { width: 100%; max-height: 520px; object-fit: cover; margin: 28px 0; border-radius: 28px; box-shadow: var(--soft-shadow); }
+      .letter-text { margin-top: 28px; color: var(--muted-strong); font-size: 1.12rem; line-height: 1.95; white-space: pre-wrap; }
+      .signature { margin-top: 36px; font-weight: 850; color: var(--ink); }
+      .back-link { display: inline-flex; margin-top: 24px; color: var(--accent-dark); font-weight: 850; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <main class="letter-page">
+      <nav class="topbar" aria-label="Primary navigation"><a class="brand" href="/"><span class="brand-mark">♡</span><span>Thank You, Haonan</span></a><div class="nav-links"><a class="profile-link" href="/letters/index.html">All student pages</a></div></nav>
+      <article class="letter" id="letter"><p class="eyebrow">Loading letter</p><h1>One moment…</h1></article>
+    </main>
+    <script type="module">
+      import { getStudentMessage, messageDate } from "/messages-store.js";
+      const letter = document.querySelector("#letter");
+      function escapeHtml(value) { return String(value || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
+      async function load() {
+        const id = new URLSearchParams(location.search).get("id");
+        const result = await getStudentMessage(id);
+        const message = result.message;
+        if (!message) { letter.innerHTML = `<p class="eyebrow">Letter not found</p><h1>We couldn’t find this page.</h1><p class="letter-text">The link may be incomplete, or this letter may no longer be available.</p><a class="back-link" href="/letters/index.html">← Back to all student pages</a>`; return; }
+        const date = message.createdAt ? messageDate(message.createdAt) : "";
+        document.title = `Letter from ${message.name}`;
+        letter.innerHTML = `<p class="eyebrow">A letter to Haonan</p><h1>From ${escapeHtml(message.name)}</h1><p class="letter-meta">${escapeHtml(message.role || "Student")}${date ? ` · ${escapeHtml(date)}` : ""}</p>${message.photoUrl ? `<img class="letter-photo" src="${escapeHtml(message.photoUrl)}" alt="Photo uploaded by ${escapeHtml(message.name)}" />` : ""}<div class="letter-text">${escapeHtml(message.text)}</div><a class="back-link" href="/letters/index.html">← Back to all student pages</a>`;
+      }
+      load();
+    </script>
+  </body>
+</html>

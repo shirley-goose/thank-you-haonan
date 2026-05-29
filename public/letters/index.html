@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Letter Pages</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      body { min-height: 100vh; }
+      .letters-page { width: min(1060px, calc(100% - 40px)); margin: 0 auto; padding: 36px 0 96px; }
+      .letters-hero, .name-list, .empty-state { border: 1px solid rgba(255,255,255,.72); border-radius: 34px; background: rgba(255,255,255,.74); box-shadow: var(--shadow); backdrop-filter: blur(18px); }
+      .letters-hero { margin-top: 42px; padding: clamp(30px, 6vw, 64px); }
+      .letters-hero h1 { max-width: 850px; font-size: clamp(3rem, 9vw, 6.8rem); }
+      .letters-hero p, .empty-state p { color: var(--muted); line-height: 1.8; }
+      .letters-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+      .letters-actions a, .empty-state a { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 19px; border-radius: 999px; font-weight: 850; text-decoration: none; }
+      .primary-link { color: white; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); box-shadow: 0 14px 30px rgba(189, 93, 74, .23); }
+      .secondary-link { border: 1px solid var(--line); color: var(--accent-dark); background: rgba(255,255,255,.7); }
+      .letters-meta { margin: 28px 0 18px; color: var(--muted); font-weight: 800; }
+      .name-list { display: grid; gap: 0; overflow: hidden; }
+      .name-link { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center; padding: 22px 24px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); transition: background 180ms ease, transform 180ms ease; }
+      .name-link:last-child { border-bottom: 0; }
+      .name-link:hover { background: rgba(255, 248, 239, .82); transform: translateX(3px); }
+      .name-link strong { font-size: clamp(1.25rem, 3vw, 2rem); font-family: "Playfair Display", Georgia, serif; letter-spacing: -.035em; }
+      .name-link small { display: block; margin-top: 5px; color: var(--muted); font-weight: 700; }
+      .name-link span:last-child { color: var(--accent-dark); font-weight: 900; }
+      .empty-state { margin-top: 22px; padding: 28px; }
+      @media (max-width: 620px) { .name-link { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main class="letters-page">
+      <nav class="topbar" aria-label="Primary navigation">
+        <a class="brand" href="/"><span class="brand-mark">♡</span><span>Thank You, Haonan</span></a>
+        <div class="nav-links"><a class="profile-link" href="/write/index.html">Write your words</a></div>
+      </nav>
+
+      <section class="letters-hero">
+        <p class="eyebrow">Student letter pages</p>
+        <h1>Our sincere thanks</h1>
+        <p>Every response submitted through the write page becomes its own individual letter page. Photos appear inside each student’s page when uploaded.</p>
+        <div class="letters-actions"><a class="primary-link" href="/write/index.html">Write your words</a><a class="secondary-link" href="/">Back home</a></div>
+      </section>
+
+      <p class="letters-meta" id="letters-meta">Loading student pages…</p>
+      <section class="name-list" id="name-list" aria-live="polite"></section>
+      <section class="empty-state" id="empty-state" hidden><p>No student pages have been submitted yet.</p><a class="primary-link" href="/write/index.html">Create your page</a></section>
+    </main>
+
+    <script type="module">
+      import { getStudentMessages, messageDate } from "/messages-store.js";
+      const list = document.querySelector("#name-list");
+      const meta = document.querySelector("#letters-meta");
+      const empty = document.querySelector("#empty-state");
+      function escapeHtml(value) { return String(value || "").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;"); }
+      function row(message) {
+        const date = message.createdAt ? messageDate(message.createdAt) : "";
+        return `<a class="name-link" href="/letters/page.html?id=${encodeURIComponent(message.id)}"><span><strong>${escapeHtml(message.name)}</strong><small>${escapeHtml(message.role || "Student")}${date ? ` · ${escapeHtml(date)}` : ""}${message.photoUrl ? " · photo included" : ""}</small></span><span>Read letter →</span></a>`;
+      }
+      async function load() {
+        const result = await getStudentMessages();
+        const messages = result.messages || [];
+        if (!result.available) {
+          meta.textContent = "Student pages are temporarily unavailable.";
+          empty.hidden = false;
+          empty.querySelector("p").textContent = "Please check back soon.";
+          list.hidden = true;
+          return;
+        }
+        meta.textContent = `${messages.length} student ${messages.length === 1 ? "page" : "pages"}`;
+        empty.hidden = messages.length !== 0;
+        list.hidden = messages.length === 0;
+        list.innerHTML = messages.map(row).join("");
+      }
+      load();
+    </script>
+  </body>
+</html>
